@@ -1,0 +1,8 @@
+matplotlib
+numpy < 2.0.0 # UCR Archive only supports numpy 1.x.x
+pandas < 2.0.0
+scipy
+eral
+jupyter
+pytest
+numba < 0.60.0
