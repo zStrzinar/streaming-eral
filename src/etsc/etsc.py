@@ -3,7 +3,7 @@ import numpy as np
 # from eral.time_series_helpers import _remove_nan_padding_single, _var_nan_sum
 # from eral.time_series_alignment import sync_n_series_to_prototype, get_score_and_shift
 # from .batch_cluster import BatchCluster as Cluster
-from src.seral.seral import Cluster
+from seral.seral import Cluster
 
 from collections.abc import Generator
 
@@ -56,7 +56,7 @@ class EvolvingTimeSeriesClustering:
             D.append(np.percentile(d,100/(2*expected_number_of_clusters)))
         return D
 
-    def estimate_threshold(self, data: list[np.ndarray], percentile: float = 0.95) -> float:
+    def estimate_threshold(self, data: list[np.ndarray], expected_number_of_clusters: int, percentile: float = 0.95) -> float:
         """ Estimate the threshold for the clustering
 
         The threshold is estimated as the `percentile`-th percentile of the distances of the samples to their closest neighbors.
@@ -71,7 +71,7 @@ class EvolvingTimeSeriesClustering:
         if percentile < 0 or percentile > 100:
             raise ValueError("Percentile must be between 0 and 100")
 
-        D = self._get_threshold_curve(data)
+        D = self._get_threshold_curve(data, expected_number_of_clusters)
         
         if 0 <= percentile <= 1:
             percentile = percentile*100

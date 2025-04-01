@@ -1,0 +1,5 @@
+venv/
+*.pyc
+examples/Data/
+*.egg-info/
+dist/
