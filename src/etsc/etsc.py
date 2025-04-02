@@ -273,6 +273,54 @@ class EvolvingTimeSeriesClustering:
             else:                # Create first outlier cluster
                 self.outlier_clusters.append(Cluster(sample=data, alpha=self.alpha, id=next(self.cluster_generator)))
                 return self.outlier_clusters[-1].id
+            
+    def predict(self, sample: np.ndarray, prefer_established: bool = True, only_established: bool = True, threshold=None) -> int:
+        """ Predict the cluster of the sample
+
+        :param sample: Sample to be predicted
+        :param prefer_established: If True, prefer established clusters over outlier clusters
+        :param only_established: If True, only established clusters are considered for prediction
+        :param threshold: Threshold for the prediction. If None, the threshold of the clustering model is used.
+        :return: Cluster id of the predicted cluster or -1 if no cluster was found within the threshold
+        """
+        if threshold is None:
+            threshold = self.threshold
+
+        distances_established = self.calculate_distances(sample)
+        if not only_established:
+            distances_outlier = [cluster.calculate_distance(sample) for cluster in self.outlier_clusters]
+
+        if only_established:
+            argmin = np.argmin(distances_established)
+            if distances_established[argmin] < threshold:
+                return self.clusters[argmin].id
+            else:
+                return -1
+        else:
+            if prefer_established:
+                argmin = np.argmin(distances_established)
+                if distances_established[argmin] < threshold:
+                    return self.clusters[argmin].id
+                else:
+                    argmin_outlier = np.argmin(distances_outlier)
+                    if distances_outlier[argmin_outlier] < threshold:
+                        return self.outlier_clusters[argmin_outlier].id
+                    else:
+                        return -1
+            else:
+                distances = distances_established + distances_outlier
+                argmin = np.argmin(distances)
+                if argmin < len(distances_established):
+                    if distances_established[argmin] < threshold:
+                        return self.clusters[argmin].id
+                    else:
+                        return -1
+                else:
+                    argmin_outlier = argmin - len(distances_established)
+                    if distances_outlier[argmin_outlier] < threshold:
+                        return self.outlier_clusters[argmin_outlier].id
+                    else:
+                        return -1
 
     def calculate_distances(self, sample: np.ndarray) -> np.ndarray:
         """ Calculate the distance of the sample to each cluster
