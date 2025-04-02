@@ -321,6 +321,18 @@ class EvolvingTimeSeriesClustering:
                         return self.outlier_clusters[argmin_outlier].id
                     else:
                         return -1
+                    
+    def purge_outliers(self, min_samples: int = -1) -> None:
+        """ Purge the outlier clusters
+
+        :param min_samples: Samples with fewer than this number of samples are removed from the outlier clusters. -1 to remove all outlier clusters.
+
+        Removes all outlier clusters from the model.
+        """
+        if min_samples < 0:
+            self.outlier_clusters = []
+        else:
+            self.outlier_clusters = [cluster for cluster in self.outlier_clusters if cluster.number_of_points >= min_samples]
 
     def calculate_distances(self, sample: np.ndarray) -> np.ndarray:
         """ Calculate the distance of the sample to each cluster
