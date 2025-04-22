@@ -1,6 +1,6 @@
 [project]
 name = "seral"
-version = "1.0.0"
+version = "1.0.1"
 authors = [
     { name="Žiga Stržinar", email="ziga.strzinar@ijs.si" },
 ]
