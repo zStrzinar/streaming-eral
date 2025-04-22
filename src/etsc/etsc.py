@@ -40,6 +40,7 @@ class EvolvingTimeSeriesClustering:
         self.cluster_generator = self.get_cluster_id()
         self.outlier_percentage = outlier_percentage
         self.verbose = verbose
+        self.next_cluster_id = 0
 
         super().__init__()
 
@@ -100,10 +101,10 @@ class EvolvingTimeSeriesClustering:
 
         :return: Generator for cluster ids
         """
-        cluster_id = 0
         while True:
+            cluster_id = self.next_cluster_id
+            self.next_cluster_id += 1
             yield cluster_id
-            cluster_id += 1
 
     def try_promote_outlier(self, id: int | None = None) -> bool:
         """ Try to promote outlier clusters to regular clusters.
@@ -362,3 +363,24 @@ class EvolvingTimeSeriesClustering:
         :return: Number of outlier clusters in the model
         """
         return len(self.outlier_clusters)
+    
+
+    def __getstate__(self) -> dict:
+        """ Get the state of the object for pickling
+
+        :return: State of the object
+        """
+        state = self.__dict__.copy()
+        # Remove the generator from the state
+        del state['cluster_generator']
+        return state
+    
+
+    def __setstate__(self, state: dict) -> None:
+        """ Set the state of the object for unpickling
+
+        :param state: State of the object
+        """
+        self.__dict__.update(state)
+        # Recreate the generator
+        self.cluster_generator = self.get_cluster_id()
